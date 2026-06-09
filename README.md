@@ -1,167 +1,76 @@
-# Crypto Market ETL Pipeline (API → CSV → PostgreSQL)
-Pipeline ini mengambil data cryptocurrency dari **CoinGecko Free API**, melakukan transformasi menggunakan **Pandas**, lalu menyimpannya ke **CSV** dan **PostgreSQL**.
+# Crypto Market ETL Pipeline
 
----
+[![Python](https://img.shields.io/badge/Python-3.x-blue)](https://www.python.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-336791)](https://www.postgresql.org/)
+[![CoinGecko](https://img.shields.io/badge/API-CoinGecko-8DC647)](https://www.coingecko.com/)
 
-# 1. Fitur Utama
+Crypto market ETL pipeline that extracts market data from the CoinGecko API, transforms it with Python, and prepares it for CSV/PostgreSQL-based analytics.
 
-### ✔ Extract
-Mengambil data pasar crypto top 50 dari CoinGecko API.
+## Overview
 
-### ✔ Transform
-- Memilih kolom penting  
-- Rename kolom  
-- Konversi datetime  
-- Menghapus warning Pandas
+This project demonstrates a practical data engineering workflow: collect raw market data from an external API, normalize it into a clean tabular format, and store it for further dashboarding or analysis.
 
-### ✔ Load
-- Menyimpan ke CSV (`/data/crypto_market.csv`)
-- Mengirim ke PostgreSQL dengan koneksi dari `.env`
+It is useful as a lightweight ETL example for analytics portfolios, scheduled data jobs, and market monitoring prototypes.
 
-### ✔ Safety & Error Handling
-- Menangani error HTTP & koneksi
-- Menangani data kosong
-- `.env` wajib untuk keamanan
+## Pipeline Flow
 
----
-
-# 2. Struktur Project
-```
-etl_coingecko/
-│
-├── etl_coingecko.py
-├── requirements.txt
-├── .env # Kamu buat sendiri
-├── data/
-│ └── crypto_market.csv
-└── README.md
+```txt
+CoinGecko API → Python extraction → Data cleaning/transformation → CSV/PostgreSQL-ready output
 ```
 
----
+## Features
 
-# 3. File .env (WAJIB)
+- Fetches cryptocurrency market data from CoinGecko
+- Transforms JSON API responses into structured tabular data
+- Saves output into local data files
+- Includes SQLAlchemy dependency for PostgreSQL integration
+- Environment-variable friendly setup via `python-dotenv`
+- Simple project structure for scheduling with cron, GitHub Actions, or Airflow-style orchestration later
 
-Buat file `.env` di root folder:
+## Tech Stack
 
+- Python
+- Requests
+- Pandas
+- SQLAlchemy
+- PostgreSQL
+- CoinGecko API
+
+## Project Structure
+
+```txt
+etl_coingecko.py    Main ETL script
+data/               Output/data directory
+requirements.txt    Python dependencies
 ```
-DB_USER=postgres
-DB_PASS=yourpassword
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=crypto_db
-```
 
-> **Penting:** Jangan upload file `.env` ke GitHub.
+## Getting Started
 
----
-
-# 4. Instalasi
-
-### a. Install Dependencies
-```
+```bash
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-### b. Buat PostgreSQL Database
-Masuk ke terminal PostgreSQL:
-```
-psql -U postgres
-```
-
-Buat database:
-```sql
-CREATE DATABASE crypto_db;
-```
-
----
-
-# 5. Menjalankan Pipeline
-
-## Jalankan:
-```
 python etl_coingecko.py
 ```
-## Output:
 
-### a. File CSV
-```
-data/crypto_market.csv
-```
-### b. PostgreSQL
-Nama database:
-```
-crypto_db
+On Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python etl_coingecko.py
 ```
 
-Nama tabel:
-```
-crypto_market
-```
----
+## Possible Extensions
 
-# 6. Schema Tabel PostgreSQL
+- Add scheduled runs with cron or GitHub Actions
+- Load transformed data into PostgreSQL automatically
+- Add data quality checks
+- Build a dashboard with Streamlit, Power BI, or Metabase
+- Add Docker support for reproducible deployment
 
-```sql
-CREATE TABLE crypto_market (
-    id TEXT,
-    symbol TEXT,
-    name TEXT,
-    current_price NUMERIC,
-    market_cap BIGINT,
-    total_volume BIGINT,
-    price_change_24h NUMERIC,
-    last_updated TIMESTAMP
-);
-```
----
+## Author
 
-# 7. Penjelasan Setiap Bagian Kode
-
-**Extract**
-- Menggunakan requests
-- response.raise_for_status() untuk cek error
-- Selalu return DataFrame (meskipun kosong)
-
-**Transform**
-- Pemilihan kolom
-- Rename kolom
-- Konversi datetime
-- .copy() untuk menghindari warning
-
-**Load (CSV)**
-- Folder otomatis (os.makedirs)
-- Skip jika data kosong
-
-**Load (PostgreSQL)**
-- Credential dari .env
-- Skip jika password hilang
-- .to_sql() dengan if_exists="replace"
-
-**Main Pipeline**
-- Urutan lengkap Extract → Transform → Load
-- Print progress ke terminal
-
----
-# 8. Contoh Data (Preview)
-
-| id | symbol | current_price | market_cap | total_volume | price_change_24h | last_updated |
-|----|--------|---------------|------------|--------------|------------------|--------------|
-| bitcoin | btc | 67800.12 | 1340000000000 | 38920342 | -2.34 | 2025-11-24T… |
-| ethereum | eth | 3580.55 | 410000000000 | 1803940 | -1.12 | 2025-11-24T… |
-
----
-
-# 9. Tantangan Lanjutan (Next Steps)
-
-Jika ingin naik ke Intermediate Level:
-- Tambahkan logging
-- Tambahkan validasi data (missing, outlier)
-- Simpan raw data dalam format JSON
-- Tambah pytest untuk unit testing
-
----
-
-# Selesai!
-
-Pipeline ini cocok untuk pemula yang ingin memahami ETL sesungguhnya 
-mulai dari API → CSV → Database — dengan struktur yang sudah menyerupai real project profesional.
+Built by [Dirga Halim Susilo](https://github.com/8shagrid).  
+Portfolio: [dirgahalimsusilo.site](https://dirgahalimsusilo.site/)
